@@ -1,36 +1,23 @@
-#include "Contact.h"
-#include "ContactValidator.h"
+#include "ConsoleApp.h"
+#include "ContactService.h"
+#include "FileContactRepository.h"
 
-#include "chrono"
-#include "iomanip"
-#include "iostream"
+#include <exception>
+#include <iostream>
 
-int main() {
-    Contact contact;
-    contact.firstName = "Анна";
-    contact.lastName = "Иванова";
-    contact.email = "anna@example.com";
-    contact.birthDate = std::chrono::year{2005} / 4 / 15;
-    contact.phoneNumbers.push_back({PhoneType::Work, "  +78121234567  "});
-    contact.phoneNumbers.push_back({PhoneType::Home, "8(812)123-45-67"});
-    contact.phoneNumbers.push_back({PhoneType::Service, "12345"});
-
-    std::cout << contact.firstName << ' ' << contact.lastName << '\n';
-
-    if (contact.birthDate) {
-        const auto date = *contact.birthDate;
-        std::cout << "Дата рождения: " << std::setfill('0') << std::setw(2) << static_cast<unsigned>(date.day()) << '.' << std::setw(2) << static_cast<unsigned>(date.month()) << '.' << static_cast<int>(date.year()) << '\n';
+int main(int argc, char* argv[]) {
+    if (argc > 2) {
+        std::cerr << "Использование: phone-book [файл контактов]\n";
+        return 1;
     }
 
-    for (const PhoneNumber& phone : contact.phoneNumbers) {
-        const auto number = ContactValidator::normalizePhone(phone.number);
-
-        if (number) {
-            std::cout << *number << '\n';
-        } else {
-            std::cout << "Неверный номер: " << phone.number << '\n';
-        }
+    try {
+        FileContactRepository repository(argc == 2 ? argv[1] : "contacts.txt");
+        ContactService service(repository);
+        ConsoleApp app(service, std::cin, std::cout);
+        app.run();
+    } catch (const std::exception& error) {
+        std::cerr << "Ошибка: " << error.what() << '\n';
+        return 1;
     }
-
-    return 0;
 }

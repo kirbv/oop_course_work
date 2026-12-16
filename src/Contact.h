@@ -1,17 +1,15 @@
 #pragma once
 
-#include "chrono"
-#include "cstdint"
-#include "optional"
-#include "string"
-#include "vector"
-#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 enum class PhoneType {
-    Work,
-    Home,
-    Service
+    Work = 1,
+    Home = 2,
+    Service = 3
 };
 
 struct PhoneNumber {
@@ -29,3 +27,5 @@ struct Contact {
     std::string email;
     std::vector<PhoneNumber> phoneNumbers;
 };
+
+std::string formatBirthDate(const std::optional<std::chrono::year_month_day>& date);
